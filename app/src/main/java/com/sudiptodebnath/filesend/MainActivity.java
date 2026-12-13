@@ -1,7 +1,10 @@
 package com.sudiptodebnath.filesend;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.ContentResolver;
+import android.content.Intent;
+import android.content.ClipData;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
@@ -13,31 +16,22 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import androidx.activity.ComponentActivity;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-public class MainActivity extends ComponentActivity {
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends Activity {
+    private static final int REQUEST_PICK_FILES = 1;
+    private static final int REQUEST_MEDIA_PERMISSIONS = 2;
+
     private WebView webView;
-    private ActivityResultLauncher<String[]> filePicker;
-    private ActivityResultLauncher<String[]> mediaPermissionRequest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        filePicker = registerForActivityResult(
-                new ActivityResultContracts.OpenMultipleDocuments(),
-                this::onFilesSelected
-        );
-        mediaPermissionRequest = registerForActivityResult(
-                new ActivityResultContracts.RequestMultiplePermissions(),
-                result -> { }
-        );
 
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
@@ -67,7 +61,7 @@ public class MainActivity extends ComponentActivity {
 
         if (!hasPermission && !getPreferences(MODE_PRIVATE).getBoolean("media_permission_requested", false)) {
             getPreferences(MODE_PRIVATE).edit().putBoolean("media_permission_requested", true).apply();
-            mediaPermissionRequest.launch(permissions);
+            requestPermissions(permissions, REQUEST_MEDIA_PERMISSIONS);
         }
     }
 
@@ -90,7 +84,26 @@ public class MainActivity extends ComponentActivity {
         return new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
     }
 
-    private void onFilesSelected(java.util.List<Uri> uris) {
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_PICK_FILES || resultCode != RESULT_OK || data == null) {
+            return;
+        }
+
+        List<Uri> uris = new ArrayList<>();
+        ClipData selectedFiles = data.getClipData();
+        if (selectedFiles != null) {
+            for (int i = 0; i < selectedFiles.getItemCount(); i++) {
+                uris.add(selectedFiles.getItemAt(i).getUri());
+            }
+        } else if (data.getData() != null) {
+            uris.add(data.getData());
+        }
+        onFilesSelected(uris);
+    }
+
+    private void onFilesSelected(List<Uri> uris) {
         JSONArray files = new JSONArray();
         ContentResolver resolver = getContentResolver();
         for (Uri uri : uris) {
@@ -137,7 +150,13 @@ public class MainActivity extends ComponentActivity {
     private final class FileBridge {
         @JavascriptInterface
         public void pickFiles() {
-            runOnUiThread(() -> filePicker.launch(new String[]{"*/*"}));
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                startActivityForResult(intent, REQUEST_PICK_FILES);
+            });
         }
     }
 }
