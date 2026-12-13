@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>File Send</title>
+<meta name="claude:search" content="File Send is a dark mobile file manager with a built-in Local Send tab. Browse folders and photos, select files, delete them or send them to nearby devices over Wi-Fi. Looks like a dark file manager combined with LocalSend.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--s1:#0c0c0c;--s2:#161616;--line:#2b2b2b;--tx:#fff;--mu:#fff;--ac:#3a3a3a;--ac2:#8a8a8a;--ok:#fff;--bad:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;font-weight:400}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:'Roboto','Hind Siliguri',system-ui,sans-serif;font-size:15px}
+#app{max-width:430px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative}
+main{flex:1;overflow-y:auto;padding:18px 16px 12px}
+h1,h2,h3{margin:0;font-weight:500}
+.mu{color:var(--mu);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#6d5df0,#4f8bff);border:0}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .2s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cat{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center}
+.ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none}
+.sec{margin:16px 0 8px;font-size:16px;font-weight:500}
+.row{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.row.sel{border-color:var(--ac);background:#1b1f45}
+.row .g{flex:1;min-width:0}.row .g b{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--mu);display:grid;place-items:center;flex:none;font-size:13px}
+.sel .chk{background:var(--ac);border-color:var(--ac)}
+.fold{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.fold div{border-radius:12px;padding:12px;height:84px;display:flex;flex-direction:column;justify-content:space-between}
+nav.bot{display:flex;border-top:1px solid var(--line);background:var(--s1)}
+nav.bot button{flex:1;background:none;border:0;color:var(--mu);padding:10px 0 9px;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav.bot button.on{color:var(--ac)}
+.act{display:flex;border-top:1px solid var(--line);background:var(--s2)}
+.act button{flex:1;background:none;border:0;color:var(--tx);padding:9px 0;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.act .ls{color:var(--ac2)}.act .del{color:var(--bad)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--s1);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;color:var(--mu);padding:8px 0;border-radius:9px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff}
+.btn{background:var(--s2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+.btn.p{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;color:#fff}
+.btn.s{padding:6px 10px;font-size:13px}
+.two{display:flex;gap:10px;margin-bottom:10px}.two .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.tag{display:inline-block;background:#143d33;color:var(--ok);border-radius:6px;padding:1px 7px;font-size:12px;margin:3px 4px 0 0}
+.tg{width:44px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on{background:var(--ac)}.tg.on::after{left:23px}
+input.t,textarea{width:100%;background:var(--s2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px;font:inherit}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.modal{position:absolute;inset:0;background:rgba(3,4,10,.8);display:grid;place-items:center;padding:24px;z-index:9}
+.modal .card{width:100%;margin:0}
+.toast{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);padding:9px 16px;border-radius:20px;font-size:13px;z-index:10}
+button:focus-visible,.row:focus-visible{outline:2px solid #fff;outline-offset:2px}
+html,body{font-size:12.5px}
+.mu{font-size:11px;opacity:.65}
+h2{font-size:17px!important}h3{font-size:14px!important}.sec{font-size:14px}
+.ico,.fold div{background:#1a1a1a!important;color:#fff!important}
+.ico{width:30px;height:30px}.ico svg{width:17px;height:17px}
+.hero,.btn.p,.tabs button.on{background:#2a2a2a!important;color:#fff!important}
+.row.sel{background:#1a1a1a;border-color:#fff}
+.sel .chk{background:#fff;border-color:#fff;color:#000}
+.tag{background:#222;color:#fff;font-size:10.5px}
+.tg.on{background:#6a6a6a}
+.pulse{background:#fff}
+.bar i{background:#fff!important}
+.btn{font-size:12px;padding:8px 12px}
+.toast{color:#fff}
+nav.bot button{padding:5px 0 4px;font-size:10.5px;gap:1px;opacity:.5}
+nav.bot button.on{color:#fff;opacity:1}
+nav.bot svg,.act svg{width:17px;height:17px}
+.act button{padding:5px 0;font-size:10.5px;gap:1px}
+.act .ls,.act .del{color:#fff}
+svg{stroke-width:1.6}
+</style></head><body>
+<div id="app"><main id="m"></main><div id="ab"></div>
+<nav class="bot" id="nav"></nav></div>
+<script>
+const I={
+home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+files:'<svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+send:'<svg viewBox="0 0 24 24"><path d="M5 12.5a7 7 0 0 1 14 0M8 12.5a4 4 0 0 1 8 0"/><circle cx="12" cy="12.5" r="1"/><path d="M12 15v6"/></svg>',
+copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+move:'<svg viewBox="0 0 24 24"><path d="M12 3v14m0 0l-5-5m5 5l5-5M4 21h16"/></svg>',
+del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
+file:'<svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg>',
+text:'<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>',
+phone:'<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>',
+pc:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
+img:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>'};
+let S={tab:'home',sub:'send',files:[
+{n:'IMG_20200408_125418.jpg',s:'3.9 MB',d:'25/03/23'},{n:'IMG_20804809_123780.jpg',s:'2.9 MB',d:'25/03/23'},
+{n:'IMG_19508001_548159.jpg',s:'1.6 MB',d:'25/03/23'},{n:'IMG_19508001_548158.jpg',s:'1.4 MB',d:'25/03/23'},
+{n:'Design_guidelines.pdf',s:'2.9 MB',d:'25/03/23'}].map(f=>({...f,sel:false})),
+deleted:[],queue:[],devs:[],scan:false,recv:true,alias:'Good Orange',pin:false,auto:false,hist:[],prog:null,text:'',inc:null,toast:''};
+const $=id=>document.getElementById(id);
+const sel=()=>S.files.filter(f=>f.sel);
+function toast(t){S.toast=t;draw();setTimeout(()=>{S.toast='';draw()},1800)}
+function draw(){
+ const n=sel().length;
+ $('m').innerHTML=S.tab=='home'?home():S.tab=='files'?files():lsend();
+ $('ab').innerHTML=S.tab=='files'&&n?`<div class="act">
+ <button onclick="toast('Copied')">${I.copy}Copy</button><button onclick="toast('Moved')">${I.move}Move</button>
+ <button class="del" onclick="del()">${I.del}Delete</button>
+ <button class="ls" onclick="toLS()">${I.send}Local Send</button><button>${I.more}More</button></div>`:'';
+ $('nav').innerHTML=[['home','Home'],['files','Files'],['send','Local Send']].map(([k,l])=>`<button class="${S.tab==k?'on':''}" onclick="go('${k}')">${I[k]}${l}</button>`).join('');
+ document.querySelectorAll('.modal,.toast').forEach(e=>e.remove());
+ if(S.inc)$('app').insertAdjacentHTML('beforeend',`<div class="modal"><div class="card"><h3>Incoming files</h3><p class="mu">${S.inc.from} wants to send you ${S.inc.name} (${S.inc.size})</p><div class="two"><button class="btn" onclick="resp(0)">Decline</button><button class="btn p" onclick="resp(1)">Accept</button></div></div></div>`);
+ if(S.toast)$('app').insertAdjacentHTML('beforeend',`<div class="toast">${S.toast}</div>`);
+}
+function go(t){S.tab=t;draw()}
+function home(){return`<div class="top"><div><span class="mu">Good morning</span><h2 style="font-size:22px">File Send</h2></div></div>
+<div class="card hero"><div style="display:flex;justify-content:space-between"><h3>Device storage</h3><button class="btn s" style="background:rgba(255,255,255,.2);border:0;color:#fff" onclick="toast('Cleaned 120 MB')">Clean up</button></div><div style="margin-top:14px">69.8 GB / 512 GB</div><div class="bar"><i style="width:14%"></i></div></div>
+<div class="sec">Category</div><div class="grid">
+<div class="cat" onclick="go('files')"><div class="ico" style="background:#3a3480;color:#b9b2ff">${I.img}</div><div>Photos<div class="mu">20.8 GB</div></div></div>
+<div class="cat"><div class="ico" style="background:#7a2c3d;color:#ffb3c0">${I.file}</div><div>Videos<div class="mu">29 GB</div></div></div>
+<div class="cat"><div class="ico" style="background:#1f4a86;color:#a9cdff">${I.file}</div><div>Documents<div class="mu">8 GB</div></div></div>
+<div class="cat"><div class="ico" style="background:#7a5a14;color:#ffd98a">${I.file}</div><div>Audio<div class="mu">12 GB</div></div></div></div>
+<div class="cat" style="margin-bottom:14px;cursor:pointer" onclick="go('send')"><div class="ico" style="background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff">${I.send}</div><div>Local Send<div class="mu">Send or receive files on your Wi-Fi</div></div></div>
+<div class="sec">Recent</div>${S.files.slice(0,2).map(row).join('')}
+<div class="sec">Recently deleted</div>${S.deleted.length?S.deleted.map(f=>`<div class="row"><div class="g"><b>${f.n}</b><span class="mu">${f.s}</span></div><button class="btn s" onclick="restore('${f.n}')">Restore</button></div>`).join(''):'<div class="mu">Nothing deleted</div>'}`}
+function row(f,i){const k=S.files.indexOf(f);return`<div class="row ${f.sel?'sel':''}" onclick="tog(${k})" tabindex="0"><div class="ico" style="background:#3a3480;color:#b9b2ff">${I.img}</div><div class="g"><b>${f.n}</b><span class="mu">${f.s} · ${f.d}</span></div>${S.tab=='files'?`<div class="chk">${f.sel?'✓':''}</div>`:''}</div>`}
+function files(){const n=sel().length;return`<div class="top"><h2>${n?n+' selected':'Camera'}</h2>${n?`<button class="btn s" onclick="S.files.forEach(f=>f.sel=${n<S.files.length});draw()">${n<S.files.length?'Select all':'Clear'}</button>`:''}</div>
+<div class="mu" style="margin-bottom:10px">Device › Photos › Camera</div><div class="sec" style="margin-top:0">Folders</div>
+<div class="fold"><div style="background:#8c3b86;color:#fff"><span>${I.files}</span><span>Office Trip<br><span style="font-size:12px;opacity:.8">42 items</span></span></div><div style="background:#1d8f6a;color:#fff"><span>${I.files}</span><span>Downloads<br><span style="font-size:12px;opacity:.8">53 items</span></span></div></div>
+<div class="sec">Images</div>${S.files.length?S.files.map(row).join(''):'<div class="mu">No files here</div>'}`}
+function tog(i){if(S.tab!='files'){go('files');return}S.files[i].sel=!S.files[i].sel;draw()}
+function del(){const d=sel();S.deleted.push(...d.map(f=>({...f,sel:false})));S.files=S.files.filter(f=>!f.sel);toast(d.length+' moved to deleted')}
+function restore(n){const f=S.deleted.find(x=>x.n==n);S.deleted=S.deleted.filter(x=>x!=f);S.files.push(f);draw()}
+function toLS(){S.queue=sel().map(f=>({n:f.n,s:f.s}));S.files.forEach(f=>f.sel=false);S.sub='send';S.tab='send';draw()}
+function lsend(){
+ const t=`<div class="tabs">${['send','receive','history','settings'].map(k=>`<button class="${S.sub==k?'on':''}" onclick="S.sub='${k}';draw()">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>`;
+ if(S.sub=='send')return t+`<div class="sec" style="margin-top:0">Selection</div><div class="two">
+ <button class="btn" onclick="addF()">${I.file} File</button><button class="btn" onclick="S.text=S.text||' ';draw()">${I.text} Text</button></div>
+ ${S.queue.map((q,i)=>`<div class="row"><div class="g"><b>${q.n}</b><span class="mu">${q.s}</span></div><button class="btn s" onclick="S.queue.splice(${i},1);draw()">Remove</button></div>`).join('')}
+ ${S.text?`<textarea rows="3" placeholder="Type a message to send" oninput="S.text=this.value">${S.text.trim()}</textarea><div style="height:8px"></div>`:''}
+ <div style="display:flex;align-items:center;gap:10px;margin:14px 0 8px"><h3 style="font-size:16px">Nearby devices</h3><button class="btn s" onclick="scan()">${S.scan?'Scanning…':'Scan'}</button></div>
+ ${S.devs.map((d,i)=>`<div class="row" onclick="sendTo(${i})"><div class="ico" style="background:var(--s2)">${d.t=='p'?I.phone:I.pc}</div><div class="g"><b>${d.n}</b><span class="tag">#${d.id}</span><span class="tag">${d.os}</span></div></div>`).join('')||'<div class="mu">Tap Scan to find devices</div>'}
+ ${S.prog?`<div class="card" style="margin-top:12px"><div>Sending to ${S.prog.to}</div><div class="bar" style="background:var(--line)"><i style="width:${S.prog.p}%;background:var(--ac2)"></i></div><div class="mu" style="margin-top:6px">${S.prog.p}%</div></div>`:''}
+ <p class="mu" style="text-align:center;margin-top:14px">Make sure the other device is on the same Wi-Fi network.</p>`;
+ if(S.sub=='receive')return t+`<div class="card" style="text-align:center"><div style="color:var(--ok)">${S.recv?'<span class="pulse"></span> Ready to receive':'Receiving is off'}</div><h2 style="margin:14px 0 4px;font-size:24px">${S.alias}</h2><div><span class="tag">#205</span><span class="tag">Android</span></div></div>
+ <div class="row" style="cursor:default"><div class="g">Receive files<div class="mu">Others on your Wi-Fi can find this device</div></div><div class="tg ${S.recv?'on':''}" onclick="S.recv=!S.recv;draw()"></div></div>
+ <button class="btn p" style="width:100%" onclick="incoming()">Simulate incoming file</button>`;
+ if(S.sub=='history')return t+(S.hist.length?S.hist.map(h=>`<div class="row" style="cursor:default"><div class="g"><b>${h.n}</b><span class="mu">${h.dir} · ${h.dev}</span></div><span class="mu">${h.time}</span></div>`).join('')+`<button class="btn" onclick="S.hist=[];draw()">Clear history</button>`:'<div class="mu">No transfers yet. Send or receive a file to see it here.</div>');
+ return t+`<div class="sec" style="margin-top:0">Device name</div><input class="t" value="${S.alias}" onchange="S.alias=this.value;draw()">
+ <div class="row" style="cursor:default;margin-top:12px"><div class="g">Auto accept<div class="mu">Skip the confirmation for incoming files</div></div><div class="tg ${S.auto?'on':''}" onclick="S.auto=!S.auto;draw()"></div></div>
+ <div class="row" style="cursor:default"><div class="g">Require PIN<div class="mu">Senders must enter a PIN</div></div><div class="tg ${S.pin?'on':''}" onclick="S.pin=!S.pin;draw()"></div></div>
+ <div class="row" style="cursor:default"><div class="g">Save to<div class="mu">Downloads/File Send</div></div></div>
+ <div class="sec">Troubleshoot</div><div class="mu">Both devices must use the same Wi-Fi. Turn off VPN and allow File Send through your firewall if devices don't show up.</div>`}
+function addF(){const n='Document_'+(S.queue.length+1)+'.pdf';S.queue.push({n,s:'1.2 MB'});draw()}
+function scan(){S.scan=true;S.devs=[];draw();setTimeout(()=>{S.devs=[{n:'Good Orange',id:205,os:'Samsung',t:'p'},{n:'Powerful Carrot',id:153,os:'Linux',t:'c'}];S.scan=false;draw()},1200)}
+function sendTo(i){if(!S.queue.length&&!S.text.trim()){toast('Select a file or text first');return}
+ const d=S.devs[i],items=S.queue.length?S.queue.map(q=>q.n).join(', '):'Message';S.prog={to:d.n,p:0};
+ const iv=setInterval(()=>{S.prog.p+=10;if(S.prog.p>=100){clearInterval(iv);S.hist.unshift({n:items,dir:'Sent',dev:d.n,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});S.prog=null;S.queue=[];S.text='';toast('Sent to '+d.n)}else draw()},250);draw()}
+function incoming(){if(!S.recv){toast('Turn on receiving first');return}
+ const x={from:'Powerful Carrot',name:'Holiday_photo.jpg',size:'3.1 MB'};if(S.auto){fin(x)}else{S.inc=x;draw()}}
+function resp(a){const x=S.inc;S.inc=null;a?fin(x):draw()}
+function fin(x){S.files.unshift({n:x.name,s:x.size,d:'Today',sel:false});S.hist.unshift({n:x.name,dir:'Received',dev:x.from,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});toast('Received '+x.name)}
+draw();
+</script></body></html>
